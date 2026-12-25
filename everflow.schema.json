@@ -1,0 +1,491 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "dataDir": {
+      "default": "./data",
+      "type": "string"
+    },
+    "gitlab": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "hostname": {
+          "default": "gitlab.com",
+          "description": "可带端口，如 gitlab.corp.com:8443；需先 glab auth login --hostname",
+          "type": "string"
+        },
+        "glab": {
+          "default": [
+            "glab"
+          ],
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "membership": {
+          "default": true,
+          "description": "只列出我是成员的项目；false 则为全部可见项目（gitlab.com 上是全部公开项目）",
+          "type": "boolean"
+        },
+        "owned": {
+          "default": false,
+          "type": "boolean"
+        },
+        "minAccessLevel": {
+          "description": "10 Guest / 20 Reporter / 30 Developer / 40 Maintainer / 50 Owner",
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "include": {
+          "default": [
+            "**"
+          ],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "exclude": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "protocol": {
+          "default": "https",
+          "type": "string",
+          "enum": [
+            "https",
+            "ssh"
+          ]
+        },
+        "cloneDepth": {
+          "default": 50,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "swarm": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "concurrency": {
+          "default": 3,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "pollMinutes": {
+          "default": 30,
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "refreshHours": {
+          "default": 24,
+          "description": "通过后，因新提交而重跑的最短间隔",
+          "type": "number",
+          "minimum": 0
+        },
+        "reviveHours": {
+          "default": 24,
+          "description": "dead 任务隔多久自动复活",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "timeoutMinutes": {
+          "default": 30,
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "idleMinutes": {
+          "default": 10,
+          "description": "agent 多久没有任何输出视为卡死",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "maxAttempts": {
+          "default": 3,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "backoffSeconds": {
+          "default": 60,
+          "type": "number",
+          "minimum": 0
+        },
+        "backoffMaxSeconds": {
+          "default": 3600,
+          "type": "number",
+          "minimum": 0
+        },
+        "keepRuns": {
+          "default": 5,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "breakerFailures": {
+          "default": 3,
+          "description": "连续多少次基础设施故障后熔断",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "breakerCooldownSeconds": {
+          "default": 300,
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "breakerMaxCooldownSeconds": {
+          "default": 3600,
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "runners": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "dsh"
+              },
+              "command": {
+                "default": [
+                  "dsh"
+                ],
+                "description": "dsh 启动命令，可写成 [\"npx\",\"-y\",\"@deepseek-ai/dsh\"]",
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "permissionMode": {
+                "default": "workspace-write",
+                "type": "string"
+              },
+              "args": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "passEnv": {
+                "default": [],
+                "description": "默认剥离 GitLab token；此处列出的变量会保留",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "claude"
+              },
+              "command": {
+                "default": [
+                  "claude"
+                ],
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "args": {
+                "default": [],
+                "description": "例如 [\"--model\",\"sonnet\",\"--max-budget-usd\",\"2\"]",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "passEnv": {
+                "default": [],
+                "description": "默认剥离 GitLab token；此处列出的变量会保留",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "shell"
+              },
+              "shell": {
+                "default": "bash",
+                "type": "string"
+              },
+              "passEnv": {
+                "default": [],
+                "description": "默认剥离 GitLab token；此处列出的变量会保留",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "extract": {
+      "type": "object",
+      "properties": {
+        "runner": {
+          "type": "string",
+          "description": "runners 中的名字"
+        },
+        "prompt": {
+          "description": "提示词文件路径（dsh / claude）",
+          "type": "string"
+        },
+        "run": {
+          "description": "命令（shell），stdout 即产出",
+          "type": "string"
+        },
+        "gate": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "minChars": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "maxChars": {
+              "default": 200000,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "require": {
+              "default": [],
+              "description": "产出必须命中的正则（多行模式）",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "forbid": {
+              "default": [],
+              "description": "产出不得命中的正则（多行模式）",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "secrets": {
+              "default": true,
+              "description": "拦截产出中的密钥",
+              "type": "boolean"
+            },
+            "minCitations": {
+              "default": 0,
+              "description": "至少多少条可核验的 [src:路径#L行] 引用",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "minCitationAccuracy": {
+              "default": 0.9,
+              "description": "引用真实存在的最低比例",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "command": {
+              "description": "自定义门禁命令；$EVERFLOW_ARTIFACT 为产出文件，非 0 退出即不通过",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "runner"
+      ],
+      "additionalProperties": false
+    },
+    "verticals": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "include": {
+            "default": [
+              "**"
+            ],
+            "description": "参与整理的仓库",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "minSources": {
+            "default": 2,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "runner": {
+            "type": "string",
+            "description": "runners 中的名字"
+          },
+          "prompt": {
+            "description": "提示词文件路径（dsh / claude）",
+            "type": "string"
+          },
+          "run": {
+            "description": "命令（shell），stdout 即产出",
+            "type": "string"
+          },
+          "gate": {
+            "default": {},
+            "type": "object",
+            "properties": {
+              "minChars": {
+                "default": 1,
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "maxChars": {
+                "default": 200000,
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "require": {
+                "default": [],
+                "description": "产出必须命中的正则（多行模式）",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "forbid": {
+                "default": [],
+                "description": "产出不得命中的正则（多行模式）",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "secrets": {
+                "default": true,
+                "description": "拦截产出中的密钥",
+                "type": "boolean"
+              },
+              "minCitations": {
+                "default": 0,
+                "description": "至少多少条可核验的 [src:路径#L行] 引用",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "minCitationAccuracy": {
+                "default": 0.9,
+                "description": "引用真实存在的最低比例",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "command": {
+                "description": "自定义门禁命令；$EVERFLOW_ARTIFACT 为产出文件，非 0 退出即不通过",
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "name",
+          "title",
+          "runner"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "http": {
+      "description": "开启 /healthz /metrics /status",
+      "type": "object",
+      "properties": {
+        "host": {
+          "default": "127.0.0.1",
+          "type": "string"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        }
+      },
+      "required": [
+        "port"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "runners",
+    "extract"
+  ],
+  "additionalProperties": false
+}

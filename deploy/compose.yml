@@ -1,0 +1,20 @@
+# 用法见 docs/INSTALL.md「Docker Compose」
+services:
+  everflow:
+    image: everflow
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ../config:/config:ro
+      - everflow-data:/data
+    ports:
+      - "127.0.0.1:9464:9464"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    stop_grace_period: 30s
+volumes:
+  everflow-data:

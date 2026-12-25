@@ -1,0 +1,27 @@
+# 用 GitLab 定时流水线代替常驻进程：Build > Pipeline schedules 建立计划，
+# 并在 CI/CD 变量中设置 EVERFLOW_TOKEN（read_api + read_repository）与 DEEPSEEK_API_KEY（均勾选 Masked）。
+# 仓库根目录需有 everflow.config.json（dataDir 为 ./data）与 prompts/。
+everflow:
+  image:
+    name: registry.example.com/you/everflow:latest # 换成你的镜像
+    entrypoint: [""]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - when: manual
+  resource_group: everflow
+  timeout: 6h
+  variables:
+    EVERFLOW_CONFIG: $CI_PROJECT_DIR/everflow.config.json
+  script:
+    - export GITLAB_TOKEN="$EVERFLOW_TOKEN"
+    - everflow run
+  cache:
+    key: everflow
+    paths: [data/]
+    when: always
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths: [data/knowledge/, data/reports/]
+    reports:
+      junit: data/reports/junit.xml

@@ -1,0 +1,23 @@
+[Unit]
+Description=Everflow knowledge extraction swarm
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+User=everflow
+WorkingDirectory=/etc/everflow
+Environment=EVERFLOW_CONFIG=/etc/everflow/everflow.config.json
+EnvironmentFile=/etc/everflow/everflow.env
+ExecStart=/usr/bin/env everflow daemon
+Restart=always
+RestartSec=35
+# 停止时连同所有 agent 子进程一起清理
+KillMode=control-group
+TimeoutStopSec=30
+MemoryMax=8G
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

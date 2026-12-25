@@ -1,0 +1,65 @@
+# 前置：
+#   kubectl create secret generic everflow --from-env-file=deploy/.env
+#   kubectl create configmap everflow-config --from-file=config/everflow.config.json
+#   kubectl create configmap everflow-prompts --from-file=config/prompts/
+# 配置中 dataDir 设为 /data，http.host 设为 0.0.0.0
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: everflow
+spec:
+  serviceName: everflow
+  replicas: 1 # 同一数据目录只允许一个实例，并发请调 swarm.concurrency
+  selector:
+    matchLabels: { app: everflow }
+  template:
+    metadata:
+      labels: { app: everflow }
+    spec:
+      terminationGracePeriodSeconds: 30
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: everflow
+          image: everflow:latest # 换成你的镜像仓库地址
+          envFrom:
+            - secretRef: { name: everflow }
+          ports:
+            - { name: http, containerPort: 9464 }
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 30
+            periodSeconds: 60
+          resources:
+            requests: { cpu: 500m, memory: 1Gi }
+            limits: { memory: 8Gi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            - { name: config, mountPath: /config }
+            - { name: prompts, mountPath: /config/prompts }
+      volumes:
+        - name: config
+          configMap: { name: everflow-config }
+        - name: prompts
+          configMap: { name: everflow-prompts }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 20Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: everflow
+spec:
+  selector: { app: everflow }
+  ports:
+    - { name: http, port: 9464, targetPort: http }

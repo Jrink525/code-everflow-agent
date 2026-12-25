@@ -1,0 +1,46 @@
+{
+  "$schema": "./everflow.schema.json",
+  "dataDir": "./data",
+  "gitlab": {
+    "hostname": "gitlab.com",
+    "minAccessLevel": 40,
+    "include": ["**"],
+    "exclude": []
+  },
+  "swarm": {
+    "concurrency": 3,
+    "pollMinutes": 30,
+    "refreshHours": 24,
+    "maxAttempts": 3
+  },
+  "runners": {
+    "dsh": { "type": "dsh" }
+  },
+  "extract": {
+    "runner": "dsh",
+    "prompt": "prompts/extract.md",
+    "gate": {
+      "minChars": 1500,
+      "require": ["^# ", "^## 概览", "^## 业务领域", "^## 架构", "^## 关键流程", "^## 约定与决策", "^## 可复用知识", "^## 未确认"],
+      "forbid": ["^(抱歉|很抱歉|I'm sorry|I cannot)"],
+      "minCitations": 8
+    }
+  },
+  "verticals": [
+    {
+      "name": "architecture",
+      "title": "架构模式与技术选型",
+      "runner": "dsh",
+      "prompt": "prompts/vertical-architecture.md",
+      "gate": { "minChars": 1500, "require": ["^# ", "^## 共性模式", "^## 差异与取舍", "^## 抽象原则", "^## 覆盖范围"], "minCitations": 5 }
+    },
+    {
+      "name": "domain",
+      "title": "业务领域模型",
+      "runner": "dsh",
+      "prompt": "prompts/vertical-domain.md",
+      "gate": { "minChars": 1500, "require": ["^# ", "^## 统一术语", "^## 领域地图", "^## 冲突与重叠", "^## 覆盖范围"], "minCitations": 5 }
+    }
+  ],
+  "http": { "host": "127.0.0.1", "port": 9464 }
+}

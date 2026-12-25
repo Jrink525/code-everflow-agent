@@ -1,0 +1,11 @@
+# everflow 的 DSH bundle 层。用户可在 profile 的 cordis.patch.yml 里按 id 覆盖 config。
+- insert:
+    - id: everflow
+      name: dsh-everflow
+      config:
+        configFile: !!js process.env.EVERFLOW_CONFIG ?? 'everflow.config.json'
+        autostart: !!js process.env.EVERFLOW_AUTOSTART === '1'
+    - id: everflow-tools
+      name: dsh-everflow/tools
+    - id: everflow-app
+      name: dsh-everflow/app

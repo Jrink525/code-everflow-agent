@@ -1,0 +1,8 @@
+.git
+node_modules
+lib
+data
+*.tgz
+.env
+deploy/.env
+config
